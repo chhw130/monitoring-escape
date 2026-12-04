@@ -40,7 +40,7 @@ function isTimeAllowed(dateStr, timeStr, themeId, ch) {
 }
 
 function buildMessage(available) {
-  let message = '🔔 **방탈출 예약 가능!**\n\n'
+  let message = '@everyone 🔔 **방탈출 예약 가능!**\n\n'
   for (const [, themeData] of Object.entries(available)) {
     const { name, emoji, branch, openDaysAhead, openHour, slots, reserveUrl } = themeData
     const openInfo = (openDaysAhead != null && openHour != null)
@@ -90,7 +90,10 @@ async function processChannel(ch) {
   const dcRes = await fetch(ch.webhook, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content: buildMessage(available) }),
+    body: JSON.stringify({
+      content: buildMessage(available),
+      allowed_mentions: { parse: ['everyone'] },
+    }),
   })
   if (!dcRes.ok) throw new Error(`[${ch.label}채널] Discord 전송 실패: ${dcRes.status} ${await dcRes.text()}`)
   console.log(`[${ch.label}채널] 알림 전송 완료`)
